@@ -105,7 +105,7 @@ async def _check_visibility_later(client, marketplace, msg_id, target):
         buried = not await is_still_visible(client, target, msg_id)
         newly_demoted = await db.record_visibility_check(marketplace["id"], buried)
         if newly_demoted:
-            logger.info(f"Marketplace {marketplace['id']} ({marketplace.get('chat_username')}) auto-demoted to low quality (posts consistently buried).")
+            logger.info(f"Marketplace {marketplace['id']} ({marketplace['chat_username']}) auto-demoted to low quality (posts consistently buried).")
     except Exception as e:
         logger.info(f"Visibility check failed for marketplace {marketplace['id']}: {e}")
 
@@ -148,7 +148,7 @@ async def _post_to_marketplace_core(client: TelegramClient, ad, marketplace):
             from_peer = await client.get_input_entity(source_username)
         else:
             from_peer = await client.get_input_entity(ad["source_chat_id"])
-        to_peer = await client.get_input_entity(marketplace['chat_username']) if marketplace.get('chat_username') else await client.get_input_entity(target)
+        to_peer = await client.get_input_entity(marketplace['chat_username']) if marketplace['chat_username'] else await client.get_input_entity(target)
 
         if not marketplace["is_forum"]:
             result = await client(ForwardMessagesRequest(
