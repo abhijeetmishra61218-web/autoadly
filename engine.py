@@ -148,7 +148,7 @@ async def _post_to_marketplace_core(client: TelegramClient, ad, marketplace):
             from_peer = await client.get_input_entity(source_username)
         else:
             from_peer = await client.get_input_entity(ad["source_chat_id"])
-        to_peer = await client.get_input_entity(target)
+        to_peer = await client.get_input_entity(marketplace['chat_username']) if marketplace.get('chat_username') else await client.get_input_entity(target)
 
         if not marketplace["is_forum"]:
             result = await client(ForwardMessagesRequest(
