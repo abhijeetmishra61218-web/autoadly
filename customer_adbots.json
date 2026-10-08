@@ -283,8 +283,8 @@
       "photo_file_id": null
     },
     {
-      "name": null,
-      "ad_account_id": null,
+      "name": "Adbot #2",
+      "ad_account_id": 51,
       "bio": null,
       "photo_file_id": null
     }
