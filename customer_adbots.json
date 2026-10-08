@@ -103,6 +103,12 @@
       "bio": "Purchase Your AdBot Instantly via @AutoAdlyBot",
       "photo_file_id": null,
       "cached_photo_path": "cached_slot_photos/6684244590_5.jpg"
+    },
+    {
+      "name": null,
+      "ad_account_id": 19,
+      "bio": null,
+      "photo_file_id": null
     }
   ],
   "8897259158": [
@@ -266,6 +272,20 @@
       "name": "Snappy Adbot",
       "ad_account_id": 49,
       "bio": "This is an adbot of @traviso",
+      "photo_file_id": null
+    }
+  ],
+  "8509457225": [
+    {
+      "name": "Adbot #1",
+      "ad_account_id": 50,
+      "bio": null,
+      "photo_file_id": null
+    },
+    {
+      "name": null,
+      "ad_account_id": null,
+      "bio": null,
       "photo_file_id": null
     }
   ]
