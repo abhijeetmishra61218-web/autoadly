@@ -14,6 +14,7 @@ import account_setup
 import backup_system
 import logs_sync
 import restriction_monitor
+import marketplace_checker
 import github_backup
 import subscription_expiry
 import engine
@@ -44,6 +45,7 @@ async def main():
     dp.include_router(admin_commands.router)
     dp.include_router(account_setup.router)
     dp.include_router(restriction_monitor.router)
+    dp.include_router(marketplace_checker.router)
 
     asyncio.create_task(backup_system.cleanup_loop())
     asyncio.create_task(logs_sync.sync_loop())

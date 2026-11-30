@@ -1417,6 +1417,8 @@ OWNER_COMMANDS = [
     ("/removeno", "/removeno (number)", "Permanently delete an Ad Bot Account by ID — must be re-logged-in to use again."),
     ("/lowquality", "/lowquality", "List marketplaces auto-demoted for consistently burying/deleting posts."),
     ("/requality", "/requality (id)", "Give an auto-demoted marketplace another chance."),
+    ("/check", "/check (forum link or marketplace link(s))", "Vet links on the test account, review the list, then join all ad accounts."),
+    ("/cancelcheck", "/cancelcheck", "Abort a /check waiting for confirmation and clean the test account."),
     ("/checkall", "/checkall", "Immediately @SpamBot-check every occupied account at the same time (concurrent sweep)."),
     ("/temp1", "/temp1 @username", "Preview-only: shows exactly what a customer would receive if their account were replaced."),
     ("/free", "/free +15551234567", "Pull a number off its current customer, SpamBot-check it, and return it to the free pool if clean."),
