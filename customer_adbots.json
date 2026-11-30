@@ -36,7 +36,7 @@
   "7530034609": [
     {
       "name": "AutoAdly @AutoAdlyAds",
-      "ad_account_id": 11,
+      "ad_account_id": null,
       "bio": "Purchase Your AdBot Instantly via @AutoAdlyBot",
       "photo_file_id": null
     },
@@ -55,13 +55,13 @@
     },
     {
       "name": "AutoAdly",
-      "ad_account_id": 13,
+      "ad_account_id": null,
       "bio": "Purchase Your AdBot Instantly via @AutoAdlyBot",
       "photo_file_id": null
     },
     {
       "name": "AutoAdly",
-      "ad_account_id": 14,
+      "ad_account_id": null,
       "bio": "Purchase Your AdBot Instantly via @AutoAdlyBot",
       "photo_file_id": null
     }

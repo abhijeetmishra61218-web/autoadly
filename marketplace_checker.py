@@ -195,10 +195,16 @@ async def _delete_folders(client, ids) -> int:
     return n
 
 
+JOIN_BATCH = 90   # a free account's folder holds 100 chats; forums can be bigger, so join in slices
+
+
 async def _join_chatlist(client, slug: str, delete_folder: bool = True):
     """Joins a shared folder link. Returns the list of chat entities in it.
+       Big forums (more chats than one free-account folder can hold) are joined in
+       slices of JOIN_BATCH: after each slice the auto-created folder is deleted
+       (chats stay joined) so the next slice lands in a fresh folder.
        The folder Telegram auto-creates is detected by diffing folder ids before/after,
-       so only the folder THIS join created is deleted — chats stay joined."""
+       so only folders THIS join created are deleted."""
     before = await _folder_ids(client)
     res = await _call(client, CheckChatlistInviteRequest(slug=slug))
     chats = list(getattr(res, "chats", []) or [])
@@ -207,8 +213,16 @@ async def _join_chatlist(client, slug: str, delete_folder: bool = True):
         pending = getattr(res, "peers", [])                # ChatlistInvite
     pending_ids = {utils.get_peer_id(p) for p in pending}
     to_join = [await client.get_input_entity(c) for c in chats if utils.get_peer_id(c) in pending_ids]
-    if to_join:
-        await _call(client, JoinChatlistInviteRequest(slug=slug, peers=to_join))
+
+    for i in range(0, len(to_join), JOIN_BATCH):
+        await _call(client, JoinChatlistInviteRequest(slug=slug, peers=to_join[i:i + JOIN_BATCH]))
+        more_coming = i + JOIN_BATCH < len(to_join)
+        if more_coming:
+            created = (await _folder_ids(client)) - before
+            if created:
+                await _delete_folders(client, created)
+            await asyncio.sleep(3)
+
     if delete_folder:
         created = (await _folder_ids(client)) - before
         if created:

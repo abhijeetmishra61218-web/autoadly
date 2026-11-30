@@ -21,7 +21,7 @@
     "expiry": 1793341899.662669,
     "months": 1,
     "notified_soon": false,
-    "reclaimed": false
+    "reclaimed": true
   },
   "6229897436": {
     "plan_id": "standard",
