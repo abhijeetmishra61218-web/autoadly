@@ -36,7 +36,7 @@ from aiogram.types import (
 from telethon import TelegramClient, errors, utils
 from telethon.sessions import StringSession
 from telethon.tl import types
-from telethon.tl.functions.channels import JoinChannelRequest
+from telethon.tl.functions.channels import JoinChannelRequest, GetParticipantRequest
 from telethon.tl.functions.chatlists import (
     CheckChatlistInviteRequest, JoinChatlistInviteRequest, ExportChatlistInviteRequest,
 )
@@ -284,21 +284,26 @@ async def _vet(client, entity):
         dbr = getattr(entity, "default_banned_rights", None)
         if dbr is not None and dbr.send_messages:
             return False, "members can't send messages"
-        # …and this specific account's own rights.
+        # …and this specific account's own record in the group (banned / muted / left).
         try:
-            perms = await client.get_permissions(entity)
-            if perms.is_banned:
-                return False, "test account banned in group"
-            br = getattr(getattr(perms, "participant", None), "banned_rights", None)
-            if br is not None and br.send_messages:
-                return False, "test account can't send messages"
+            if isinstance(entity, types.Channel):
+                res = await client(GetParticipantRequest(entity, types.InputPeerSelf()))
+                part = res.participant
+                if isinstance(part, types.ChannelParticipantLeft):
+                    return False, "test account not a member"
+                if isinstance(part, types.ChannelParticipantBanned):
+                    if part.left:
+                        return False, "test account banned in group"
+                    br = part.banned_rights
+                    if br is not None and br.send_messages:
+                        return False, "test account can't send messages"
         except errors.UserNotParticipantError:
             return False, "test account not a member"
         except errors.FloodWaitError as e:
             await asyncio.sleep(min(e.seconds, 120) + 1)
             return False, "check hit a flood-wait (re-run /check for it)"
         except Exception as e:
-            return False, f"check failed ({type(e).__name__})"
+            return False, f"check failed ({type(e).__name__}: {str(e)[:60]})"
     return True, ""
 
 
@@ -404,7 +409,7 @@ async def _vet_all(sess: Session):
             c.entity = await client.get_entity(c.entity)     # fresh copy with current rights/flags
         except Exception as e:
             c.ok, c.reason = False, f"unavailable ({type(e).__name__})"
-            sess.rejected.append("deleted / unavailable")
+            sess.rejected.append(f"deleted / unavailable ({type(e).__name__})")
             continue
         c.username = getattr(c.entity, "username", None) or c.username
         c.ok, c.reason = await _vet(client, c.entity)
