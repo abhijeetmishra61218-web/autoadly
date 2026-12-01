@@ -580,11 +580,15 @@ async def _execute(sess: Session):
 
     # Register what actually got joined (same registration /add performs).
     registered, newly = 0, []
+    # register_marketplace() files new groups under list_id=1, but users' ads run from the
+    # "All Groups & Forums" preset — look it up by name so new groups actually get ads.
+    all_list_id = (await db.get_preset_lists())[0]["id"]
     for c in approved:
         if c.peer_id not in joined_ids:
             continue
         try:
-            await join_engine.register_marketplace(sess.client, c.entity, c.hint)
+            mid = await join_engine.register_marketplace(sess.client, c.entity, c.hint)
+            await db.add_marketplace_to_all_lists(mid, list_id=all_list_id)
             registered += 1
             newly.append(c)
         except Exception as e:
@@ -829,3 +833,19 @@ async def cmd_cleanfolders(message: Message):
             lines.append(f"ID {a['id']} | {a['phone']}: failed — {_explain(e)}")
         await asyncio.sleep(1)
     await message.reply("Done. Removed %d folder(s) in total.\n%s" % (total, "\n".join(lines)))
+
+
+@router.message(Command("fixlists"))
+async def cmd_fixlists(message: Message):
+    """One-off backfill: puts every marketplace in the database into 'All Groups & Forums'
+       (the list users' ads run from). Safe to re-run — already-present items are skipped.
+       /remove deletes the marketplace row, so removed ones are not resurrected."""
+    if not store.is_admin(message.from_user.id):
+        return
+    presets = await db.get_preset_lists()
+    list_id = presets[0]["id"]
+    before = len(await db.get_list_marketplaces(list_id))
+    await db.populate_preset_list_all()
+    after = len(await db.get_list_marketplaces(list_id))
+    await message.reply(f"'All Groups & Forums' (list {list_id}): {before} -> {after} marketplaces "
+                        f"({after - before} added).")
