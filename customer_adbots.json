@@ -87,7 +87,7 @@
     },
     {
       "name": "Adbot #4",
-      "ad_account_id": 1,
+      "ad_account_id": null,
       "bio": null,
       "photo_file_id": null
     },

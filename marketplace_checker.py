@@ -195,6 +195,20 @@ async def _delete_folders(client, ids) -> int:
     return n
 
 
+async def _purge_joined_chatlists(client) -> int:
+    """Deletes shared-folder (forum) folders this account JOINED, to free Telegram's
+       'joined shared folders' slots (CHATLISTS_TOO_MUCH). Deletes the folder only —
+       the groups inside stay joined. Never touches:
+         - normal folders (not shared folders),
+         - folders that have their own invite links (has_my_invites): those are OWNED
+           shared folders, e.g. the master account's invite source."""
+    ids = []
+    for f in await _folders(client):
+        if isinstance(f, types.DialogFilterChatlist) and not getattr(f, "has_my_invites", False):
+            ids.append(f.id)
+    return await _delete_folders(client, ids) if ids else 0
+
+
 JOIN_BATCH = 90   # a free account's folder holds 100 chats; forums can be bigger, so join in slices
 
 
@@ -481,7 +495,15 @@ async def _join_accounts_forum(sess, accounts, url, ok_flags):
         try:
             client = await engine.get_client(acct["id"])
             username = await _safe_username(client)
-            await _join_chatlist(client, slug, delete_folder=True)   # folder deleted, groups kept
+            try:
+                await _join_chatlist(client, slug, delete_folder=True)   # folder deleted, groups kept
+            except errors.RPCError as e:
+                if "CHATLISTS_TOO_MUCH" in str(e) and acct["id"] != store.get_master_account_id():
+                    await _purge_joined_chatlists(client)                 # free the slots, keep all groups
+                    await asyncio.sleep(2)
+                    await _join_chatlist(client, slug, delete_folder=True)
+                else:
+                    raise
             try:
                 await client.get_dialogs()                           # refresh entity cache so posting works immediately
             except Exception:
@@ -784,3 +806,26 @@ async def on_serials(message: Message):
         return
     await _say(sess, text + "\n\nConfirm, or Change again.", _review_markup())
     _arm_ttl(sess)
+
+
+@router.message(Command("cleanfolders"))
+async def cmd_cleanfolders(message: Message):
+    """Deletes joined shared folders on every ad account (groups stay joined).
+       Skips the master account and any folder that has its own invite links."""
+    if not store.is_admin(message.from_user.id):
+        return
+    master = store.get_master_account_id()
+    accounts = [a for a in await db.get_all_ad_accounts() if a["id"] != master]
+    await message.reply(f"Cleaning leftover forum folders on {len(accounts)} account(s) (groups are NOT left)…")
+    total, lines = 0, []
+    for a in accounts:
+        try:
+            client = await engine.get_client(a["id"])
+            n = await _purge_joined_chatlists(client)
+            total += n
+            if n:
+                lines.append(f"ID {a['id']} | {a['phone']}: removed {n} folder(s)")
+        except Exception as e:
+            lines.append(f"ID {a['id']} | {a['phone']}: failed — {_explain(e)}")
+        await asyncio.sleep(1)
+    await message.reply("Done. Removed %d folder(s) in total.\n%s" % (total, "\n".join(lines)))
