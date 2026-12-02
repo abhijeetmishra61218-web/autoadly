@@ -143,5 +143,13 @@
     "months": 1,
     "notified_soon": false,
     "reclaimed": false
+  },
+  "7793461345": {
+    "plan_id": "starter",
+    "purchase_date": 1796236065.6080112,
+    "expiry": 1798828065.6080112,
+    "months": 1,
+    "notified_soon": false,
+    "reclaimed": false
   }
 }
