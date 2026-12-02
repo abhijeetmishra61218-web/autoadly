@@ -299,8 +299,8 @@
   ],
   "7793461345": [
     {
-      "name": null,
-      "ad_account_id": null,
+      "name": "Adbot #1",
+      "ad_account_id": 53,
       "bio": null,
       "photo_file_id": null
     }
