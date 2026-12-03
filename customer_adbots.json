@@ -303,6 +303,13 @@
       "ad_account_id": 53,
       "bio": "support: @buddiechini",
       "photo_file_id": null
+    },
+    {
+      "name": "smmcrack #1",
+      "ad_account_id": 54,
+      "bio": "support: @buddiechini",
+      "photo_file_id": null,
+      "cached_photo_path": "cached_slot_photos/7793461345_1.jpg"
     }
   ]
 }
