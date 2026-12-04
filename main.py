@@ -47,6 +47,7 @@ async def main():
     dp.include_router(admin_commands.router)
     dp.include_router(account_setup.router)
     dp.include_router(restriction_monitor.router)
+    dp.include_router(github_backup.router)
     dp.include_router(marketplace_checker.router)
     dp.include_router(admin_upgrade.router)
     dp.include_router(admin_purge.router)

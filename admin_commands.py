@@ -35,10 +35,16 @@ async def cmd_users(message: Message):
     for uid, info in users.items():
         username = info.get("username") or "no username"
         lines.append(f"@{username} — <code>{uid}</code>")
-    text = "\n".join(lines)
-    if len(text) > 3500:
-        text = text[:3500] + "\n\n...(truncated, too many users to show in one message)"
-    await message.reply(text, parse_mode="HTML")
+    chunks, cur = [], ""
+    for line in lines:
+        if len(cur) + len(line) + 1 > 3500 and cur:
+            chunks.append(cur)
+            cur = ""
+        cur += line + "\n"
+    if cur:
+        chunks.append(cur)
+    for c in chunks:
+        await message.reply(c, parse_mode="HTML")
 
 @router.message(Command("premium"))
 async def cmd_premium(message: Message):
@@ -1079,7 +1085,7 @@ async def cmd_imp(message: Message):
     if not ok:
         await message.reply("Backup zip was created but sending it failed - check the logs for the reason.")
 
-@router.message(Command("alog"))
+@router.message(Command("alogall"))
 async def cmd_alog(message: Message):
     if not store.is_admin(message.from_user.id):
         return
@@ -1422,6 +1428,23 @@ OWNER_COMMANDS = [
     ("/checkall", "/checkall", "Immediately @SpamBot-check every occupied account at the same time (concurrent sweep)."),
     ("/temp1", "/temp1 @username", "Preview-only: shows exactly what a customer would receive if their account were replaced."),
     ("/free", "/free +15551234567", "Pull a number off its current customer, SpamBot-check it, and return it to the free pool if clean."),
+    ("/alive", "/alive @username", "Check whether a customer's ad bot is alive: loop status, last successful post, active ad."),
+    ("/alog", "/alog @username", "Show a customer's account's recent posted ads (log with links)."),
+    ("/alogall", "/alogall", "Last 6 hours of post logs across all accounts (from Google Sheets)."),
+    ("/banacc", "/banacc", "List accounts parked in the 'banned' bucket (the ones /change replaced)."),
+    ("/unbanacc", "/unbanacc (account id)", "Send a banned Ad Bot Account back to the free pool."),
+    ("/force", "/force (account id) @username", "Assign a specific Ad Bot Account to a customer with no SpamBot check (pulls it off its current owner)."),
+    ("/queue", "/queue", "List every customer waiting for an Ad Bot Account (priority first)."),
+    ("/rpriority", "/rpriority @username", "Remove a customer's priority status (back to normal queue position)."),
+    ("/imp", "/imp", "Zip ad_bot.db and send it to you right now (manual backup)."),
+    ("/sweetspot", "/sweetspot [ad_id]", "Show what the low-quality sweet-spot scheduler is doing right now."),
+    ("/teststats", "/teststats", "Preview of public stats (ads posted today / 7 days / all-time). Test only, nothing posted."),
+    ("/testleaderboard", "/testleaderboard", "Preview of an anonymous top-advertisers leaderboard. Test only, nothing posted."),
+    ("/fixlists", "/fixlists", "Put every marketplace into 'All Groups & Forums' (the list ads run from). Safe to re-run."),
+    ("/cleanfolders", "/cleanfolders", "Delete leftover joined forum folders on ad accounts (groups are NOT left)."),
+    ("/upgradeclone", "/upgradeclone @username", "Silently upgrade a customer to Standard and clone Ad Bot #1 (name, photo, ad) onto a free account."),
+    ("/purgebanned", "/purgebanned", "Scan all accounts with Telegram; remove the ones Telegram banned/deactivated (asks first)."),
+    ("/syncgithub", "/syncgithub", "Check for changes and push them to GitHub now (it also runs automatically every 3 days)."),
     ("/oc", "/oc", "Show this list of every owner command."),
 ]
 

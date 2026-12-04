@@ -81,7 +81,7 @@
     },
     {
       "name": "AutoAdly",
-      "ad_account_id": 9,
+      "ad_account_id": null,
       "bio": "Purchase Your AdBot Instantly via @AutoAdlyBot",
       "photo_file_id": null
     },
@@ -163,14 +163,14 @@
   "8607187600": [
     {
       "name": "MISHRA",
-      "ad_account_id": 22,
+      "ad_account_id": null,
       "bio": "@anvesana",
       "photo_file_id": null,
       "cached_photo_path": "cached_slot_photos/8607187600_0.jpg"
     },
     {
       "name": "MISHRA",
-      "ad_account_id": 23,
+      "ad_account_id": null,
       "bio": "@anvesana",
       "photo_file_id": null,
       "cached_photo_path": "cached_slot_photos/8607187600_1.jpg"
@@ -179,7 +179,7 @@
   "2106374636": [
     {
       "name": "The cake group",
-      "ad_account_id": 29,
+      "ad_account_id": null,
       "bio": "The Cake group is TOP GEEKERS slingwhere you may come to get yarts and farts \n🛒and⛽️ iykyk…must verify your eligibility then we shall proceed with your order!!",
       "photo_file_id": null
     }
@@ -270,7 +270,7 @@
   "6578079322": [
     {
       "name": "Snappy Adbot",
-      "ad_account_id": 49,
+      "ad_account_id": null,
       "bio": "This is an adbot of @traviso",
       "photo_file_id": null
     }
@@ -278,13 +278,13 @@
   "8509457225": [
     {
       "name": "Adbot #1",
-      "ad_account_id": 50,
+      "ad_account_id": null,
       "bio": "@pastforge",
       "photo_file_id": null
     },
     {
       "name": "Adbot #2",
-      "ad_account_id": 51,
+      "ad_account_id": null,
       "bio": null,
       "photo_file_id": null
     }

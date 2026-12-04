@@ -86,7 +86,7 @@
     "expiry": 1789832556.101002,
     "months": 1,
     "notified_soon": true,
-    "reclaimed": false
+    "reclaimed": true
   },
   "2106374636": {
     "plan_id": "starter",
@@ -94,7 +94,7 @@
     "expiry": 1790168288.1225533,
     "months": 1,
     "notified_soon": false,
-    "reclaimed": false
+    "reclaimed": true
   },
   "1309439491": {
     "plan_id": "starter",
@@ -126,7 +126,7 @@
     "expiry": 1790330750.1336396,
     "months": 1,
     "notified_soon": false,
-    "reclaimed": false
+    "reclaimed": true
   },
   "8509457225": {
     "plan_id": "standard",
@@ -134,7 +134,7 @@
     "expiry": 1794022002.1753604,
     "months": 1,
     "notified_soon": false,
-    "reclaimed": false
+    "reclaimed": true
   },
   "2115584292": {
     "plan_id": "starter",
