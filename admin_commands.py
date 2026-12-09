@@ -1445,6 +1445,7 @@ OWNER_COMMANDS = [
     ("/upgradeclone", "/upgradeclone @username", "Silently upgrade a customer to Standard and clone Ad Bot #1 (name, photo, ad) onto a free account."),
     ("/purgebanned", "/purgebanned", "Scan all accounts with Telegram; remove the ones Telegram banned/deactivated (asks first)."),
     ("/syncgithub", "/syncgithub", "Check for changes and push them to GitHub now (it also runs automatically every 3 days)."),
+    ("/fulfillnow", "/fulfillnow", "Give waiting customers a free account right now (also runs automatically every 2 minutes)."),
     ("/oc", "/oc", "Show this list of every owner command."),
 ]
 

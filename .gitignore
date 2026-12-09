@@ -14,3 +14,7 @@ config.py
 
 crash_log.old.txt
 sheets_service_account.json
+*.db-wal
+*.db-shm
+*.db-journal
+ad_bot.db

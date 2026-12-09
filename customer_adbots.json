@@ -311,5 +311,19 @@
       "photo_file_id": null,
       "cached_photo_path": "cached_slot_photos/7793461345_1.jpg"
     }
+  ],
+  "1365679687": [
+    {
+      "name": "Adbot #1",
+      "ad_account_id": 50,
+      "bio": null,
+      "photo_file_id": null
+    },
+    {
+      "name": "Adbot #2",
+      "ad_account_id": 55,
+      "bio": null,
+      "photo_file_id": null
+    }
   ]
 }

@@ -13,6 +13,7 @@ next to this file — it is git-ignored, never committed.
 
 import os
 import time
+import sqlite3
 import asyncio
 import subprocess
 from datetime import datetime
@@ -65,13 +66,81 @@ def _write_last(ts):
         print(f"[github_backup] could not write state file: {e}")
 
 
+VOLATILE_IGNORES = ["*.db-wal", "*.db-shm", "*.db-journal"]
+PROTECTED_FILES = {".git_token", "config.py", "sheets_service_account.json"}   # secrets: never push
+LIVE_DB = os.path.join(BASE_DIR, "ad_bot.db")
+SNAPSHOT_DB = os.path.join(BASE_DIR, "ad_bot_snapshot.db")
+
+
+def _ensure_ignores():
+    """SQLite writes ad_bot.db-wal / -shm constantly; git can't hash a file that keeps changing
+       ('confused by unstable object source data'). Keep them out of the repo."""
+    gi = os.path.join(BASE_DIR, ".gitignore")
+    try:
+        cur = open(gi).read() if os.path.exists(gi) else ""
+        missing = [x for x in VOLATILE_IGNORES if x not in cur.splitlines()]
+        if missing:
+            with open(gi, "a") as f:
+                f.write(("" if cur.endswith("\n") or not cur else "\n") + "\n".join(missing) + "\n")
+    except Exception as e:
+        print(f"[github_backup] could not update .gitignore: {e}")
+    # stop tracking them (and any secret files) if they were committed earlier —
+    # .gitignore alone does NOT untrack a file that git already knows about
+    tracked = _run(["git", "ls-files"]).stdout.splitlines()
+    vol = [t for t in tracked if t.endswith(("-wal", "-shm", "-journal"))]
+    secrets = [t for t in tracked if t in PROTECTED_FILES or t.endswith(".session")]
+    if vol or secrets:
+        _run(["git", "rm", "--cached", "-q", "--ignore-unmatch", *vol, *secrets])
+
+
+def _snapshot_if_db_tracked():
+    """If the live db is tracked by git, don't let git read the live file while the bot writes
+       to it: commit a consistent copy (SQLite online-backup API) instead."""
+    tracked = _run(["git", "ls-files", "ad_bot.db"]).stdout.strip()
+    if not tracked or not os.path.exists(LIVE_DB):
+        return
+    src = sqlite3.connect(LIVE_DB)
+    tmp = SNAPSHOT_DB + ".tmp"
+    dst = sqlite3.connect(tmp)
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    os.replace(tmp, SNAPSHOT_DB)
+    _run(["git", "rm", "--cached", "-q", "--ignore-unmatch", "ad_bot.db"])
+    gi = os.path.join(BASE_DIR, ".gitignore")
+    cur = open(gi).read() if os.path.exists(gi) else ""
+    if "ad_bot.db" not in cur.splitlines():          # keep the live file from being re-added
+        with open(gi, "a") as f:
+            f.write(("" if cur.endswith("\n") or not cur else "\n") + "ad_bot.db\n")
+
+
+def _git_add_with_retry():
+    last = None
+    for attempt in range(4):
+        last = _run(["git", "add", "-A"])
+        if last.returncode == 0:
+            return last
+        if "unstable object source data" not in last.stderr:
+            return last
+        time.sleep(3 * (attempt + 1))      # a file was being written — try again
+    return last
+
+
 def do_backup():
     """Returns (status, message). status: pushed | nochange | notoken | error"""
     token = _get_token()
     if not token:
         return "notoken", "No .git_token file (or it's empty) — create a GitHub token and save it there."
 
-    add_result = _run(["git", "add", "-A"])
+    try:
+        _ensure_ignores()
+        _snapshot_if_db_tracked()
+    except Exception as e:
+        return "error", f"backup preparation failed: {type(e).__name__}: {str(e)[:200]}"
+
+    add_result = _git_add_with_retry()
     if add_result.returncode != 0:
         return "error", f"git add failed: {add_result.stderr.strip()[:300]}"
 

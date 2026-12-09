@@ -357,7 +357,20 @@ async def _complete_order(user_id, order, res):
         import myadbot
         plan = store.get_plan(order["plan_id"])
         quota = plan.get("max_ad_accounts", 1) if plan else 1
-        await myadbot.request_accounts_for_customer(user_id, order["chat_id"], quota)
+        for _attempt, _wait in enumerate((0, 10, 30, 90), 1):
+            if _wait:
+                await asyncio.sleep(_wait)
+            try:
+                await myadbot.request_accounts_for_customer(user_id, order["chat_id"], quota)
+                break
+            except Exception as e:
+                print(f"[payments_flow] auto-assign attempt {_attempt} failed: {e}")
+                if _attempt == 4:
+                    # give up for now, but make sure he is in the queue; fulfillment_guard will assign him
+                    try:
+                        store.reconcile_account_request_queue()
+                    except Exception as e2:
+                        print(f"[payments_flow] reconcile after failed assign also failed: {e2}")
     except Exception as e:
         print(f"[payments_flow] auto-assign after purchase failed: {e}")
 

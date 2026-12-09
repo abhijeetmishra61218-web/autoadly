@@ -151,5 +151,13 @@
     "months": 1,
     "notified_soon": false,
     "reclaimed": false
+  },
+  "1365679687": {
+    "plan_id": "standard",
+    "purchase_date": 1796501185.3695877,
+    "expiry": 1799093185.3695877,
+    "months": 1,
+    "notified_soon": false,
+    "reclaimed": false
   }
 }

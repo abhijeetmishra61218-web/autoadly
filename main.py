@@ -18,6 +18,7 @@ import marketplace_checker
 import admin_upgrade
 import admin_purge
 import github_backup
+import fulfillment_guard
 import subscription_expiry
 import engine
 
@@ -48,6 +49,7 @@ async def main():
     dp.include_router(account_setup.router)
     dp.include_router(restriction_monitor.router)
     dp.include_router(github_backup.router)
+    dp.include_router(fulfillment_guard.router)
     dp.include_router(marketplace_checker.router)
     dp.include_router(admin_upgrade.router)
     dp.include_router(admin_purge.router)
@@ -56,6 +58,7 @@ async def main():
     asyncio.create_task(logs_sync.sync_loop())
     asyncio.create_task(logs_sync.trim_loop())
     asyncio.create_task(github_backup.backup_loop())
+    asyncio.create_task(fulfillment_guard.sweep_loop())
     asyncio.create_task(subscription_expiry.expiry_loop())
     asyncio.create_task(restriction_monitor.daily_recheck_loop())
     asyncio.create_task(engine.start_engine())
