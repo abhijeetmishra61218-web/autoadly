@@ -17,6 +17,7 @@ import restriction_monitor
 import marketplace_checker
 import admin_upgrade
 import admin_purge
+import admin_syncacc
 import github_backup
 import fulfillment_guard
 import subscription_expiry
@@ -53,6 +54,7 @@ async def main():
     dp.include_router(marketplace_checker.router)
     dp.include_router(admin_upgrade.router)
     dp.include_router(admin_purge.router)
+    dp.include_router(admin_syncacc.router)
 
     asyncio.create_task(backup_system.cleanup_loop())
     asyncio.create_task(logs_sync.sync_loop())

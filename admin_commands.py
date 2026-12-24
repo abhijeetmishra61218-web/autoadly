@@ -1446,6 +1446,7 @@ OWNER_COMMANDS = [
     ("/purgebanned", "/purgebanned", "Scan all accounts with Telegram; remove the ones Telegram banned/deactivated (asks first)."),
     ("/syncgithub", "/syncgithub", "Check for changes and push them to GitHub now (it also runs automatically every 3 days)."),
     ("/fulfillnow", "/fulfillnow", "Give waiting customers a free account right now (also runs automatically every 2 minutes)."),
+    ("/syncacc", "/syncacc (account id)", "Bring one ad account up to date with ALL marketplaces (joins what it is missing via temporary shared folders; groups stay joined)."),
     ("/oc", "/oc", "Show this list of every owner command."),
 ]
 

@@ -141,7 +141,7 @@
     "purchase_date": 1795685938.4419394,
     "expiry": 1798277938.4419394,
     "months": 1,
-    "notified_soon": false,
+    "notified_soon": true,
     "reclaimed": false
   },
   "7793461345": {

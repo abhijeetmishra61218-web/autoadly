@@ -25,22 +25,50 @@ logger = logging.getLogger("ad_engine")
 
 _clients = {}
 
+_connect_locks = {}
+_dead = {}                      # account_id -> (retry_after_ts, exception)
+_DEAD_ERRORS = {"UserDeactivatedBanError", "UserDeactivatedError", "PhoneNumberBannedError",
+                "AuthKeyUnregisteredError", "SessionRevokedError", "SessionExpiredError",
+                "AuthKeyDuplicatedError"}
+_DEAD_RETRY_SECONDS = 30 * 60
+
+
 async def get_client(ad_account_id: int) -> TelegramClient:
     if ad_account_id in _clients:
         return _clients[ad_account_id]
-    account = await db.get_ad_account_session(ad_account_id)
-    client = TelegramClient(StringSession(account["session_string"]), API_ID, API_HASH, receive_updates=False)
-    await client.connect()
-    # Populate this connection's entity cache with every chat the account is a member of.
-    # Without this, resolving a chat by numeric ID (t.me/c/... links) fails on a fresh
-    # connection even though the account genuinely has access to it.
-    await client.get_dialogs()
-    _clients[ad_account_id] = client
-    return client
+    dead = _dead.get(ad_account_id)
+    if dead and time.time() < dead[0]:
+        raise dead[1]                       # known-dead account: don't open yet another connection
+    lock = _connect_locks.setdefault(ad_account_id, asyncio.Lock())
+    async with lock:                        # one connection attempt per account at a time
+        if ad_account_id in _clients:
+            return _clients[ad_account_id]
+        account = await db.get_ad_account_session(ad_account_id)
+        client = TelegramClient(StringSession(account["session_string"]), API_ID, API_HASH, receive_updates=False)
+        try:
+            await client.connect()
+            # Populate this connection's entity cache with every chat the account is a member of.
+            # Without this, resolving a chat by numeric ID (t.me/c/... links) fails on a fresh
+            # connection even though the account genuinely has access to it.
+            await client.get_dialogs()
+        except BaseException as e:
+            # A failed attempt used to leave the connection (and its background tasks) open
+            # forever — one leaked connection per retry. Always close it.
+            try:
+                await asyncio.wait_for(client.disconnect(), 10)
+            except BaseException:
+                pass
+            if type(e).__name__ in _DEAD_ERRORS:
+                _dead[ad_account_id] = (time.time() + _DEAD_RETRY_SECONDS, e)
+            raise
+        _clients[ad_account_id] = client
+        _dead.pop(ad_account_id, None)
+        return client
 
 async def disconnect_and_forget_client(ad_account_id: int):
     """Disconnects and drops a cached client (used when an account is fully
        removed from the system via /removeno, so no stale connection lingers)."""
+    _dead.pop(ad_account_id, None)
     client = _clients.pop(ad_account_id, None)
     if client:
         try:

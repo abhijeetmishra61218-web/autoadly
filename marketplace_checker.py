@@ -93,7 +93,7 @@ class Cand:
 
     @property
     def hint(self) -> str:
-        return self.username or self.join_identifier or self.title or str(self.peer_id)
+        return self.username or self.join_identifier or str(abs(self.peer_id))[3:] if str(self.peer_id).startswith('-100') and not (self.username or self.join_identifier) else (self.username or self.join_identifier or str(abs(self.peer_id)))
 
 
 @dataclass
