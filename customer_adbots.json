@@ -300,13 +300,13 @@
   "7793461345": [
     {
       "name": "smmcrack",
-      "ad_account_id": 53,
+      "ad_account_id": null,
       "bio": "support: @buddiechini",
       "photo_file_id": null
     },
     {
       "name": "smmcrack #1",
-      "ad_account_id": 54,
+      "ad_account_id": null,
       "bio": "support: @buddiechini",
       "photo_file_id": null,
       "cached_photo_path": "cached_slot_photos/7793461345_1.jpg"
